@@ -35,14 +35,11 @@ body{background:var(--dark);color:#fff;font-family:'Segoe UI',Arial,sans-serif;
 #rei-wrap{width:92px;display:flex;flex-direction:column;
   align-items:center;justify-content:center;flex-shrink:0;z-index:2;padding-right:4px}
 #rei-label{font-size:calc(11px*var(--f));font-weight:700;color:#cc8899;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
-#rei-el{width:70px;height:70px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#ff99cc 0%,#ff4488 50%,#aa0033 100%);
-  display:flex;align-items:center;justify-content:center;
-  font-size:24px;
-  box-shadow:0 0 0 3px #3a0018,0 0 20px rgba(255,68,136,.5);
-  transition:transform .1s,box-shadow .1s;cursor:default;position:relative}
-#rei-el::after{content:'';position:absolute;inset:0;border-radius:50%;
-  background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.25) 0%,transparent 60%)}
+#rei-el{width:82px;height:82px;border-radius:0;
+  background:transparent;display:flex;align-items:center;justify-content:center;
+  box-shadow:none;transition:transform .1s,filter .1s;cursor:default;position:relative}
+#rei-el img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 0 7px rgba(255,68,136,.55));pointer-events:none}
+#rei-el::after{content:none}
 #rei-el.atk{transform:scale(1.15);box-shadow:0 0 0 3px #660022,0 0 32px rgba(255,68,136,.8)}
 @keyframes reiHit{0%,100%{filter:brightness(1)}50%{filter:brightness(2.5)}}
 #rei-el.hit{animation:reiHit .25s ease}
