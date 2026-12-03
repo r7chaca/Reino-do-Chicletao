@@ -50,7 +50,7 @@ const BALANCE = {
     hard:   { hp:1.12, dmg:1.12, spd:1.06, count:1.1, late:.5,  goma:0 },
   },
   // Wave que precisa ser derrotada para VENCER (depois dá para continuar no modo infinito)
-  victoryWave: { easy:15, normal:20, hard:25 },
+  victoryWave: { easy:10, normal:15, hard:20 },
 };
 
 const ACHIEVEMENTS = [
@@ -1010,20 +1010,20 @@ function showUpgrades() {
   checkAchievements(); sfxWin();
   const pb=document.getElementById('btn-pause'); if(pb) pb.disabled=true;
   const pool = [
-    {icon:'⚔️',title:'Goma Afiada',      desc:'+8 dano para todas as tropas',      fn:()=>upgrades.dmg+=8},
-    {icon:'⚡',title:'Chiclete Turbo',    desc:'Tropas atacam +25% mais rápido',    fn:()=>upgrades.spd+=1},
-    {icon:'💧',title:'+6 Goma/wave',      desc:'Mais goma ao fim de cada wave',     fn:()=>upgrades.gomaWave+=6},
-    {icon:'🏭',title:'Fábrica ++',        desc:'Cada fábrica sobe 1 nível',
+    {icon:'./assets/gomaAfiada.png',title:'Goma Afiada',      desc:'+8 dano para todas as tropas',      fn:()=>upgrades.dmg+=8},
+    {icon:'./assets/chicleteTurbo.png',title:'Chiclete Turbo',    desc:'Tropas atacam +25% mais rápido',    fn:()=>upgrades.spd+=1},
+    {icon:'./assets/gomaExtra.png',title:'+6 Goma/wave',      desc:'Mais goma ao fim de cada wave',     fn:()=>upgrades.gomaWave+=6},
+    {icon:'./assets/fabricaPlus.png',title:'Fábrica ++',        desc:'Cada fábrica sobe 1 nível',
       ok:()=>buildings.some(b=>b&&b.id==='fab'&&(b.lvl||1)<3),
       fn:()=>{buildings.forEach(b=>{if(b&&b.id==='fab'){b.lvl=Math.min(3,(b.lvl||1)+1);renderUnitEl(b.row*5+b.col);}});notify('🏭 Fábricas turbinadas!');}},
-    {icon:'❤️',title:'Rei Blindado',      desc:'+35 HP máximo para o Rei',          fn:()=>{rei.maxHp+=35;rei.hp=Math.min(rei.hp+35,rei.maxHp);}},
-    {icon:'🔄',title:'Regen de Chiclete', desc:'Rei recupera 2 HP/s',              fn:()=>upgrades.regen+=2},
-    {icon:'🃏',title:'Mais Cartas',       desc:'Ganhe 4 cartas agora',              ok:()=>hand.length<=7, fn:()=>{for(let i=0;i<4;i++)drawCard();}},
-    {icon:'💥',title:'Explosão de Goma',  desc:'+14 dano para todas as tropas',     fn:()=>upgrades.dmg+=14},
-    {icon:'🫧',title:'Reserva de Goma',   desc:'Goma máxima +12',                   fn:()=>gomaMax+=12},
-    {icon:'✌️',title:'Sinergias x2',      desc:'Bônus de sinergias dobrado',        fn:()=>upgrades.synx2=true},
-    {icon:'🍬',title:'Goma Inicial',      desc:'+4 goma no início de cada preparo', fn:()=>upgrades.gomaWave+=4},
-    {icon:'🌟',title:'Upgrade Aleatório', desc:'Sobe 1 nível em uma tropa aleatória em campo',
+    {icon:'./assets/reiBlindado.png',title:'Rei Blindado',      desc:'+35 HP máximo para o Rei',          fn:()=>{rei.maxHp+=35;rei.hp=Math.min(rei.hp+35,rei.maxHp);}},
+    {icon:'./assets/regenChiclete.png',title:'Regen de Chiclete', desc:'Rei recupera 2 HP/s',              fn:()=>upgrades.regen+=2},
+    {icon:'./assets/maisCartas.png',title:'Mais Cartas',       desc:'Ganhe 4 cartas agora',              ok:()=>hand.length<=7, fn:()=>{for(let i=0;i<4;i++)drawCard();}},
+    {icon:'./assets/explosaoGoma.png',title:'Explosão de Goma',  desc:'+14 dano para todas as tropas',     fn:()=>upgrades.dmg+=14},
+    {icon:'./assets/reservaGoma.png',title:'Reserva de Goma',   desc:'Goma máxima +12',                   fn:()=>gomaMax+=12},
+    {icon:'./assets/sinergiaDupla.png',title:'Sinergias x2',      desc:'Bônus de sinergias dobrado',        fn:()=>upgrades.synx2=true},
+    {icon:'./assets/gomaInicial.png',title:'Goma Inicial',      desc:'+4 goma no início de cada preparo', fn:()=>upgrades.gomaWave+=4},
+    {icon:'./assets/upgradeAleatorio.png',title:'Upgrade Aleatório', desc:'Sobe 1 nível em uma tropa aleatória em campo',
       ok:()=>units.some(u=>u&&(u.lvl||1)<3),
       fn:()=>{ const u=levelUpRandomUnit(); notify(u?'🌟 '+u.id+' subiu para Nv.'+u.lvl+'!':'Nenhuma tropa para upar!'); }},
   ];
@@ -1033,7 +1033,7 @@ function showUpgrades() {
   const wrap=document.getElementById('ov-up-cards'); wrap.innerHTML='';
   opts.forEach(u => {
     const d=document.createElement('div'); d.className='upc';
-    d.innerHTML='<div class="upi">'+u.icon+'</div><div class="upt">'+u.title+'</div><div class="upd">'+u.desc+'</div>';
+    d.innerHTML='<div class="upi"><img src="'+u.icon+'" alt="" draggable="false"></div><div class="upt">'+u.title+'</div><div class="upd">'+u.desc+'</div>';
     d.onclick=()=>{
       u.fn(); refreshAllUnits(); sfxUpgrade();
       document.getElementById('ov-upgrade').style.display='none';
