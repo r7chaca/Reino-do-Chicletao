@@ -213,10 +213,22 @@ const PASSIVES = {
   healer:   { tag:'💚 Cura aura',    desc:'Cura aliados a cada ciclo' },
   lenda:    { tag:'👑 Lendário',     desc:'Ignora sinergias (já é top)' },
   mascador: { tag:'💚 Aura de regen',  desc:'Regenera HP das tropas vizinhas' },
+  acido:    { tag:'☣️ Veneno',       desc:'Aplica dano contínuo no inimigo' },
+  duplo:    { tag:'🍡 Rajada dupla',  desc:'Atinge dois inimigos por ataque' },
+  lenda:    { tag:'👑 Aura real',     desc:'Aumenta o dano de aliados próximos' },
 };
 // Cada Chiclete Turbo = cooldown ×0.8 (= +25% de velocidade de ataque), mínimo 180ms
 function unitCd(u) { return Math.max(180, u.spd*16*Math.pow(0.8, upgrades.spd)); }
 function hasTaunt() { return units.some(u=>u&&u.id==='tanque'); }
+function hasLegendAura(u) {
+  const cc=cellCenter(u.col,u.row);
+  return units.some(other=>{
+    if(!other||other===u||other.id!=='lenda') return false;
+    const oc=cellCenter(other.col,other.row);
+    return dist(cc.x,cc.y,oc.x,oc.y)<=150;
+  });
+}
+function troopDamage(u) { return (u.dmg+upgrades.dmg+synergy())*(hasLegendAura(u)?1.15:1); }
 
 // ═══════════════════════════════════════════
 //  PARTÍCULAS DE MORTE
@@ -342,11 +354,11 @@ function registerKill() {
 // ═══════════════════════════════════════════
 const DECK = [
   {id:'mascador', name:'Mascador',      icon:'./assets/chicleteMascador.webp', emoji:null,  desc:'Soldado fiel do Rei',           cost:2, type:'unit',     hp:75,  dmg:14, spd:46, color:'#ff88bb', rarity:'common',  weight:9},
-  {id:'acido',    name:'Chicle Ácido',  icon:'./assets/chicleteAcido.webp',   emoji:'🍋',  desc:'Rápido, pouca resistência',     cost:2, type:'unit',     hp:40,  dmg:11, spd:22, color:'#aadd22', rarity:'common',  weight:9},
+  {id:'acido',    name:'Chicle Ácido',  icon:'./assets/chicleteAcido.webp',   emoji:'🍋',  desc:'Rápido e envenena inimigos por 3s',     cost:2, type:'unit',     hp:40,  dmg:11, spd:22, color:'#aadd22', rarity:'common',  weight:9},
   {id:'tanque',   name:'Blocão',        icon:'./assets/chicleteTanque.webp',  emoji:null,  desc:'Parede viva de chiclete',       cost:4, type:'unit',     hp:500, dmg:12, spd:60, color:'#ff44aa', rarity:'rare',    weight:7},
   {id:'atirador', name:'Franqueiro',    icon:'./assets/Franqueiro.webp',              emoji:'🎯',  desc:'Alto dano, vida baixa',         cost:3, type:'unit',     hp:52,  dmg:32, spd:75, color:'#cc8844', rarity:'rare',    weight:6},
-  {id:'duplo',    name:'Par de Goma',   icon:'./assets/parDeGoma.png',                            emoji:'🍡',  desc:'Equilibrado e barato',          cost:2, type:'unit',     hp:60,  dmg:13, spd:44, color:'#ff66cc', rarity:'common',  weight:9},
-  {id:'lenda',    name:'Rei da Bala',   icon:'./assets/reiDaBala.png',                            emoji:'🍮',  desc:'Lendário. Ponto final.',        cost:4, type:'unit',     hp:250, dmg:42, spd:60, color:'#ffd700', rarity:'legend',  weight:2},
+  {id:'duplo',    name:'Par de Goma',   icon:'./assets/parDeGoma.png',                            emoji:'🍡',  desc:'Dispara contra dois inimigos por vez',          cost:2, type:'unit',     hp:60,  dmg:13, spd:44, color:'#ff66cc', rarity:'common',  weight:9},
+  {id:'lenda',    name:'Rei da Bala',   icon:'./assets/reiDaBala.png',                            emoji:'🍮',  desc:'Aura real: +15% de dano aos aliados próximos',        cost:4, type:'unit',     hp:250, dmg:42, spd:60, color:'#ffd700', rarity:'legend',  weight:2},
   {id:'sticky',   name:'Goma Grudenta', icon:'./assets/gomaGrudenta.png',                            emoji:'🟤',  desc:'Gosma que lentifica inimigos',  cost:5, type:'unit',     hp:78,  dmg:16, spd:80, color:'#aa6633', rarity:'rare',    weight:5},
   {id:'healer',   name:'Chicle Cura',   icon:'./assets/chicleCura.png',                            emoji:'💚',  desc:'Cura tropas aliadas próximas',  cost:3, type:'unit',     hp:55,  dmg:5,  spd:90, color:'#44dd88', rarity:'rare',    weight:4},
   {id:'fab',      name:'Fábrica',       icon:null,                            emoji:'🏭',  desc:'Gera +goma por wave',           cost:3, type:'building',                          rarity:'rare',    weight:5},
@@ -1145,7 +1157,7 @@ function loop(ts) {
           if(totalRegen>0){const cc2=cellCenter(u.col,u.row);spawnFloat(cc2.x,cc2.y-18,'+'+totalRegen+'💚','#aaffcc');}
           const t=nearestEnemy(cellCenter(u.col,u.row).x,cellCenter(u.col,u.row).y);
           if(t){
-            const dmg=u.dmg+upgrades.dmg+syn;
+            const dmg=troopDamage(u);
             const p={x:cellCenter(u.col,u.row).x,y:cellCenter(u.col,u.row).y,tgt:t,dmg,color:u.color,spd:5,r:3};
             createProjEl(p); projs.push(p);
           }
@@ -1154,11 +1166,16 @@ function loop(ts) {
           const t=nearestEnemy(cc.x,cc.y);
           if (t) {
             const isCrit = u.id==='atirador' && Math.random()<0.20;
-            const baseDmg=u.dmg+upgrades.dmg+syn;
+            const baseDmg=troopDamage(u);
             const dmg = isCrit ? baseDmg*2 : baseDmg;
-            const p={x:cc.x,y:cc.y,tgt:t,dmg,color:isCrit?'#ffdd00':u.color,spd:5,r:isCrit?5:3,isCrit};
+            const p={x:cc.x,y:cc.y,tgt:t,dmg,color:isCrit?'#ffdd00':u.id==='acido'?'#a6e65b':u.color,spd:5,r:isCrit?5:3,isCrit,isPoison:u.id==='acido'};
             createProjEl(p); projs.push(p);
             if (u.id==='sticky') stickyPatches.push({x:t.x,y:t.y,life:5000,r:32,el:null});
+            if (u.id==='duplo') {
+              const second=enemies.filter(e=>e!==t&&!e._dying).sort((a,b)=>dist(cc.x,cc.y,a.x,a.y)-dist(cc.x,cc.y,b.x,b.y))[0];
+              if(second){const p2={x:cc.x,y:cc.y,tgt:second,dmg:baseDmg*.65,color:'#ff9bd5',spd:5,r:3};createProjEl(p2);projs.push(p2);}
+            }
+            if (u.id==='lenda') spawnFloat(cc.x,cc.y-24,'👑 Aura real','#ffd84d');
             u.cd=unitCd(u);
           }
         }
@@ -1173,6 +1190,11 @@ function loop(ts) {
         e.rageMode=true; e.speed*=1.7; e.dmg=Math.round(e.dmg*1.5);
         e.bodyEl.classList.add('rage'); notify('☠️ VENOM EM FÚRIA!'); sfxBoss();
       }
+      // Veneno do Chicle Ácido: dano contínuo por 3 segundos.
+      if (e.poisonUntil && e.poisonUntil>performance.now()) {
+        e.poisonTick=(e.poisonTick||0)-dt;
+        if(e.poisonTick<=0){e.hp-=4;e.poisonTick=1000;spawnFloat(e.x,e.y-18,'-4 ☣️','#a6e65b');}
+      } else if(e.poisonUntil){e.poisonUntil=0;e.poisonTick=0;}
       // curador inimigo
       if (e.type==='healer' && !e._dead) {
         e.healCd=(e.healCd||0)-dt;
@@ -1239,6 +1261,7 @@ function loop(ts) {
           p.hit=true; return;
         }
         tgt.hp-=p.dmg;
+        if(p.isPoison){tgt.poisonUntil=performance.now()+3000;tgt.poisonTick=0;spawnFloat(tgt.x,tgt.y-28,'☣️ Envenenado!','#a6e65b');}
         if (p.isCrit) {
           const cel=document.createElement('div'); cel.className='crit-float';
           cel.style.left=tgt.x+'px'; cel.style.top=(tgt.y-20)+'px';
