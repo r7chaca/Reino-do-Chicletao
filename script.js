@@ -345,10 +345,10 @@ const DECK = [
   {id:'acido',    name:'Chicle Ácido',  icon:'./assets/chicleteAcido.webp',   emoji:'🍋',  desc:'Rápido, pouca resistência',     cost:2, type:'unit',     hp:40,  dmg:11, spd:22, color:'#aadd22', rarity:'common',  weight:9},
   {id:'tanque',   name:'Blocão',        icon:'./assets/chicleteTanque.webp',  emoji:null,  desc:'Parede viva de chiclete',       cost:4, type:'unit',     hp:500, dmg:12, spd:60, color:'#ff44aa', rarity:'rare',    weight:7},
   {id:'atirador', name:'Franqueiro',    icon:'./assets/Franqueiro.webp',              emoji:'🎯',  desc:'Alto dano, vida baixa',         cost:3, type:'unit',     hp:52,  dmg:32, spd:75, color:'#cc8844', rarity:'rare',    weight:6},
-  {id:'duplo',    name:'Par de Goma',   icon:null,                            emoji:'🍡',  desc:'Equilibrado e barato',          cost:2, type:'unit',     hp:60,  dmg:13, spd:44, color:'#ff66cc', rarity:'common',  weight:9},
-  {id:'lenda',    name:'Rei da Bala',   icon:null,                            emoji:'🍮',  desc:'Lendário. Ponto final.',        cost:4, type:'unit',     hp:250, dmg:42, spd:60, color:'#ffd700', rarity:'legend',  weight:2},
-  {id:'sticky',   name:'Goma Grudenta', icon:null,                            emoji:'🟤',  desc:'Gosma que lentifica inimigos',  cost:5, type:'unit',     hp:78,  dmg:16, spd:80, color:'#aa6633', rarity:'rare',    weight:5},
-  {id:'healer',   name:'Chicle Cura',   icon:null,                            emoji:'💚',  desc:'Cura tropas aliadas próximas',  cost:3, type:'unit',     hp:55,  dmg:5,  spd:90, color:'#44dd88', rarity:'rare',    weight:4},
+  {id:'duplo',    name:'Par de Goma',   icon:'./assets/parDeGoma.png',                            emoji:'🍡',  desc:'Equilibrado e barato',          cost:2, type:'unit',     hp:60,  dmg:13, spd:44, color:'#ff66cc', rarity:'common',  weight:9},
+  {id:'lenda',    name:'Rei da Bala',   icon:'./assets/reiDaBala.png',                            emoji:'🍮',  desc:'Lendário. Ponto final.',        cost:4, type:'unit',     hp:250, dmg:42, spd:60, color:'#ffd700', rarity:'legend',  weight:2},
+  {id:'sticky',   name:'Goma Grudenta', icon:'./assets/gomaGrudenta.png',                            emoji:'🟤',  desc:'Gosma que lentifica inimigos',  cost:5, type:'unit',     hp:78,  dmg:16, spd:80, color:'#aa6633', rarity:'rare',    weight:5},
+  {id:'healer',   name:'Chicle Cura',   icon:'./assets/chicleCura.png',                            emoji:'💚',  desc:'Cura tropas aliadas próximas',  cost:3, type:'unit',     hp:55,  dmg:5,  spd:90, color:'#44dd88', rarity:'rare',    weight:4},
   {id:'fab',      name:'Fábrica',       icon:null,                            emoji:'🏭',  desc:'Gera +goma por wave',           cost:3, type:'building',                          rarity:'rare',    weight:5},
   {id:'fusao',    name:'Derretimento',  icon:null,                            emoji:'🔥',  desc:'Sacrifica 1 tropa → +3 cartas', cost:2, type:'sacrifice',                         rarity:'common',  weight:3},
   {id:'cura',     name:'Xarope King',   icon:null,                            emoji:'🧪',  desc:'Cura o Rei em +30 HP',          cost:2, type:'heal',                              rarity:'rare',    weight:3},
@@ -677,8 +677,18 @@ function createEnemyEl(e) {
   const sz=e.type==='boss'?56:e.type==='tank'?42:e.type==='fast'?22:e.type==='healer'?32:30;
   e.sz=sz;
   const body=document.createElement('div'); body.className='enemy-body '+e.type;
-  body.style.width=sz+'px'; body.style.height=sz+'px'; body.style.fontSize=(sz*.48)+'px';
-  body.innerText=e.type==='boss'?'👹':e.type==='tank'?'🛡️':e.type==='fast'?'💨':e.type==='healer'?'💊':e.type==='runner'?'🏃':e.type==='armored'?'🪖':'💀';
+  body.style.width=sz+'px'; body.style.height=sz+'px';
+  const enemySprites = {
+    normal:'inimigoNormal.png', tank:'inimigoTanque.png', fast:'inimigoRapido.png',
+    healer:'inimigoCurador.png', runner:'inimigoCorredor.png',
+    armored:'inimigoBlindado.png', boss:'bossVenom.png'
+  };
+  const sprite=document.createElement('img');
+  sprite.src='./assets/'+enemySprites[e.type];
+  sprite.alt='';
+  sprite.draggable=false;
+  sprite.style.width='100%'; sprite.style.height='100%'; sprite.style.objectFit='contain';
+  body.appendChild(sprite);
   if (e.type!=='normal') {
     const badge=document.createElement('div'); badge.className='enemy-badge';
     const colors={boss:'#6600ff',tank:'#ff6600',fast:'#00cc66',healer:'#009944',runner:'#cc00aa',armored:'#4488ff'};

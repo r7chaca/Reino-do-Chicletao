@@ -67,7 +67,7 @@ body{background:var(--dark);color:#fff;font-family:'Segoe UI',Arial,sans-serif;
 .unit-el{width:54px;height:54px;border-radius:50%;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   position:relative;box-shadow:0 2px 8px rgba(0,0,0,.5),0 0 10px currentColor;overflow:visible}
-.unit-el img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;border-radius:50%}
+.unit-el img{width:100%;height:100%;object-fit:contain;image-rendering:auto;border-radius:0}
 .unit-el .unit-emoji{font-size:26px;line-height:1}
 .unit-el.lvl2{outline:2px solid var(--gold);outline-offset:2px;box-shadow:0 2px 8px rgba(0,0,0,.5),0 0 14px var(--gold)}
 .unit-el.lvl3{width:62px;height:62px;
@@ -551,3 +551,7 @@ body.present .bb{height:14px;border-color:#ff88aa}
 .card.discarding::before{content:'🗑 +3';position:absolute;top:-11px;left:-8px;font-size:11px;font-weight:900;
   color:#fff;background:#aa0044;padding:1px 6px;border-radius:5px;border:1px solid #ff4488;z-index:2}
 @media (prefers-reduced-motion: reduce){ #btn-tray{animation:none} #tray{transition:none} }
+
+/* Sprites PNG das tropas inimigas */
+.enemy-body{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible}
+.enemy-body img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
